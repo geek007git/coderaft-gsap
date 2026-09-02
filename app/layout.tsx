@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, Caveat, JetBrains_Mono } from "next/font/google";
+import { Archivo, Figtree, JetBrains_Mono } from "next/font/google";
 import SmoothScroll from "@/components/SmoothScroll";
 import { RevealBatch } from "@/components/Reveal";
 import Nav from "@/sections/Nav";
@@ -18,18 +18,15 @@ const archivo = Archivo({
 });
 
 /**
- * The hosted fallback for Mistral on the hero headline.
+ * The hero headline face.
  *
- * Mistral itself is a licensed Linotype face and is not available as a webfont,
- * so it renders only for visitors who happen to have it installed locally —
- * mostly Windows machines with Microsoft Office. Caveat is the closest informal
- * brush script on Google Fonts that also carries a real 700 weight, which
- * Mistral does not have at all.
+ * Loaded as a variable font, so the 700 the headline asks for is a real weight
+ * cut rather than a synthesised one — which is the main thing that was wrong
+ * with the previous setting.
  */
-const caveat = Caveat({
+const figtree = Figtree({
   subsets: ["latin"],
-  weight: ["500", "700"],
-  variable: "--font-caveat",
+  variable: "--font-figtree",
   display: "swap",
 });
 
@@ -72,7 +69,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${archivo.variable} ${caveat.variable} ${jetbrains.variable}`}
+      className={`${archivo.variable} ${figtree.variable} ${jetbrains.variable}`}
     >
       <body>
         <a href="#work" className="skip-link">
