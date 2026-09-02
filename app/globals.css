@@ -1,0 +1,477 @@
+@import "tailwindcss";
+
+/* ============================================================================
+   CODERAFT — ART DIRECTION
+
+   The system, stated once:
+
+   COLOUR    Near-black ground, warm paper ink, a five-step neutral ramp, and
+             one accent — a muted sand. At rest the accent is visible in about
+             four places on the entire page: the active nav rule, the active
+             process stage, the availability line, and the hero's scroll cue.
+             Everywhere else it belongs to a hover or focus state and sits at
+             scaleX(0) until asked for. Restraint is what makes it read as a
+             decision rather than as branding.
+
+   TYPE      Two voices in deliberate tension. A tight grotesque in caps carries
+             the technical register: hero, navigation, labels, data. An editorial
+             serif carries the human register: the manifesto, the philosophy, the
+             closing question. The page alternates between them, and that
+             alternation is the identity.
+
+   GRID      Twelve columns, generous margins, asymmetric placement. Content
+             rarely starts at column one and almost never centres.
+
+   FORM      Square corners. Hairline rules instead of borders and boxes. No
+             card ever holds a section.
+
+   MOTION    100-500ms for interaction, longer only for entrances. Some things
+             never move. The page must be complete with motion switched off.
+   ========================================================================== */
+@theme {
+  /* ---- Ground ------------------------------------------------------------ */
+  --color-void: #0a0a0b;
+  --color-base: #0f0f11;
+  --color-raise: #16161a;
+
+  /* ---- Ink: warm paper falling through a neutral ramp --------------------
+     Contrast rule, measured on both grounds and not to be improvised against:
+     ink / ink-2 / ink-3 clear WCAG AA for body-size text (16.3 / 7.2 / 5.2:1).
+     ink-4 (3.65:1) is for large display type and disabled states only, and
+     ink-5 is for rules and non-text marks. Nothing small is ever set in them. */
+  --color-ink: #ece9e2;
+  --color-ink-2: #9d9c98;
+  --color-ink-3: #84837e;
+  --color-ink-4: #6a6a68;
+  --color-ink-5: #45454a;
+
+  /* ---- Accent: one muted sand. State and emphasis, never a surface. ------ */
+  --color-accent: #c2ac82;
+  --color-accent-hi: #ddcda9;
+
+  /* ---- Rules ------------------------------------------------------------- */
+  --color-line: rgba(236, 233, 226, 0.1);
+  --color-line-2: rgba(236, 233, 226, 0.18);
+  --color-line-3: rgba(236, 233, 226, 0.3);
+
+  /* ---- Families ---------------------------------------------------------- */
+  --font-sans: var(--font-archivo), "Archivo", system-ui, sans-serif;
+  --font-serif: var(--font-instrument), "Instrument Serif", Georgia, serif;
+  --font-mono: var(--font-jetbrains), "JetBrains Mono", ui-monospace, monospace;
+
+  /* ---- Type scale --------------------------------------------------------
+     Named by role, not by size, so a section cannot quietly promote itself.
+     Note how few steps are large: only the hero and the statements. */
+  --text-hero: clamp(2.7rem, 8.2vw, 8.5rem);
+  --text-statement: clamp(2rem, 5.4vw, 5.4rem);
+  --text-title: clamp(1.7rem, 3.4vw, 3.1rem);
+  --text-heading: clamp(1.35rem, 2.1vw, 1.9rem);
+  --text-sub: clamp(1.05rem, 1.5vw, 1.3rem);
+  --text-meta: 0.78rem;
+  --text-eyebrow: 0.6875rem;
+
+  /* ---- Layout ------------------------------------------------------------ */
+  --container-page: 1560px;
+  --gutter: clamp(1.25rem, 5vw, 5rem);
+  --grid-gap: clamp(1rem, 1.8vw, 2rem);
+}
+
+:root {
+  /* One easing vocabulary, shared by CSS and GSAP. */
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-soft: cubic-bezier(0.25, 1, 0.5, 1);
+
+  /* Interaction timings live in the 100-500ms band. Entrances are the only
+     thing allowed to be slower. */
+  --t-fast: 0.18s;
+  --t-mid: 0.34s;
+  --t-slow: 0.5s;
+
+  --rail-inset: max(var(--gutter), calc((100vw - var(--container-page)) / 2 + var(--gutter)));
+}
+
+/* ============================================================================
+   BASE
+   ========================================================================== */
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: 5rem;
+}
+
+body {
+  background: var(--color-void);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-synthesis-weight: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden; /* fallback */
+  overflow-x: clip; /* no scroll container, so pins and sticky behave */
+}
+
+/* ScrollSmoother writes the wrapper/content styles itself. Deliberately not
+   declared here: on reduced motion it never runs, and a hard-coded fixed
+   wrapper would leave the page unscrollable. */
+
+::selection {
+  background: var(--color-accent);
+  color: var(--color-void);
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-void);
+}
+::-webkit-scrollbar-thumb {
+  background: #26262b;
+  border: 3px solid var(--color-void);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #33333a;
+}
+
+:focus-visible {
+  outline: 1px solid var(--color-accent);
+  outline-offset: 4px;
+}
+
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 200;
+  transform: translateY(-160%);
+  padding: 0.7rem 1.1rem;
+  background: var(--color-ink);
+  color: var(--color-void);
+  font-family: var(--font-mono);
+  font-size: var(--text-eyebrow);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transition: transform var(--t-mid) var(--ease);
+}
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+/* ============================================================================
+   TYPOGRAPHY — the two voices
+   ========================================================================== */
+
+/* The technical register. Tight, capitalised, engineered. */
+.t-display {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-variation-settings: "wdth" 94, "wght" 600;
+  text-transform: uppercase;
+  line-height: 0.88;
+  letter-spacing: -0.025em;
+}
+
+/* The human register. The manifesto, the philosophy, the closing question —
+   the three places the studio speaks rather than specifies. */
+.t-editorial {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: -0.018em;
+  text-wrap: balance;
+}
+
+.t-editorial-italic {
+  font-style: italic;
+}
+
+/* Section and project titles: grotesque, sentence case, not shouting. */
+.t-title {
+  font-family: var(--font-sans);
+  font-weight: 580;
+  line-height: 1.04;
+  letter-spacing: -0.028em;
+  text-wrap: balance;
+}
+
+.t-narrow {
+  font-variation-settings: "wdth" 84, "wght" 620;
+}
+
+.t-mono {
+  font-family: var(--font-mono);
+  font-feature-settings: "zero" 1;
+}
+
+/* Figures in a column must align. Restates "zero" — same property. */
+.t-num {
+  font-feature-settings: "zero" 1, "tnum" 1;
+}
+
+/* The eyebrow. One of the most repeated elements on the page, so it is defined
+   once and never improvised. */
+.t-eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--text-eyebrow);
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--color-ink-3);
+}
+
+.t-meta {
+  font-family: var(--font-mono);
+  font-size: var(--text-meta);
+  color: var(--color-ink-3);
+}
+
+.t-lead {
+  font-size: var(--text-sub);
+  line-height: 1.62;
+  color: var(--color-ink-2);
+  text-wrap: pretty;
+}
+
+.t-body {
+  line-height: 1.68;
+  color: var(--color-ink-2);
+  text-wrap: pretty;
+}
+
+/* ============================================================================
+   GRID
+   Twelve columns with real margins. Sections place content deliberately —
+   starting at column 3, spanning 7, and so on — rather than filling the width.
+   ========================================================================== */
+.page {
+  width: 100%;
+  max-width: var(--container-page);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.grid-12 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--grid-gap);
+}
+@media (min-width: 768px) {
+  .grid-12 {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .grid-12 {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+}
+
+/* Section rhythm. Three steps: an index runs tight, a movement breathes, a
+   statement is given the screen. */
+.movement-tight {
+  padding-block: clamp(4rem, 8vw, 7rem);
+}
+.movement {
+  padding-block: clamp(6rem, 12vw, 10rem);
+}
+.movement-open {
+  padding-block: clamp(8rem, 18vw, 15rem);
+}
+
+.rule {
+  height: 1px;
+  background: var(--color-line);
+}
+
+/* ============================================================================
+   CONTROLS
+   A rule and a word. No pill, no fill, no shadow. The rule wipes from left on
+   hover and the arrow steps forward — two properties, both transform-driven.
+   ========================================================================== */
+.btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding-block: 0.9rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-meta);
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-ink);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  transition: color var(--t-mid) var(--ease);
+}
+.btn::before,
+.btn::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 1px;
+}
+.btn::before {
+  background: var(--color-line-2);
+}
+.btn::after {
+  background: var(--color-accent);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform var(--t-slow) var(--ease);
+}
+.btn:hover::after,
+.btn:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+.btn:hover {
+  color: var(--color-accent);
+}
+.btn .arrow {
+  display: inline-block;
+  transition: transform var(--t-slow) var(--ease);
+}
+.btn:hover .arrow {
+  transform: translateX(6px);
+}
+
+/* Inline link: the same wipe, at text scale. */
+.link {
+  position: relative;
+  display: inline-block;
+  transition: color var(--t-mid) var(--ease);
+}
+.link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 100%;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform var(--t-slow) var(--ease);
+}
+.link:hover::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+.magnetic {
+  display: inline-block;
+  will-change: transform;
+}
+
+/* ============================================================================
+   MOTION PRIMITIVES
+
+   Resting states live in CSS; GSAP supplies the hidden state at runtime via
+   .from(). A script failure, reduced motion, or no JavaScript therefore leaves
+   a complete page rather than a blank one.
+   ========================================================================== */
+
+/* The line mask. SplitText writes this class onto each line it creates, and the
+   hand-built statements (manifesto, philosophy) use it directly.
+
+   display:block is load-bearing, not tidiness: these are spans inside a
+   heading, and overflow has no effect on an inline box — without it the mask
+   silently does nothing and the lines slide in unclipped. */
+.split-line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.1em;
+}
+
+[data-animate] {
+  will-change: transform, opacity;
+}
+
+/* The hero's scroll cue — the only looping animation on the site. It is an
+   affordance saying the page continues, so it earns the repetition. */
+.cue-line {
+  position: relative;
+  display: block;
+  width: 1px;
+  height: 3.5rem;
+  background: var(--color-line-2);
+  overflow: hidden;
+}
+.cue-line::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 45%;
+  background: var(--color-accent);
+  animation: cue 2.8s var(--ease-soft) infinite;
+}
+@keyframes cue {
+  0% {
+    transform: translateY(-110%);
+  }
+  60%,
+  100% {
+    transform: translateY(240%);
+  }
+}
+
+/* ============================================================================
+   CURSOR
+   A hairline ring, shown only where it means something — over a project. It is
+   never the primary pointer, and it does not exist on touch.
+   ========================================================================== */
+.cursor-dot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  margin: -34px 0 0 -34px;
+  border: 1px solid var(--color-line-3);
+  border-radius: 50%;
+  color: var(--color-ink);
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.6);
+  backface-visibility: hidden;
+}
+
+@media (pointer: coarse) {
+  .cursor-dot {
+    display: none;
+  }
+}
+
+/* ============================================================================
+   REDUCED MOTION
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  [data-animate] {
+    opacity: 1 !important;
+    transform: none !important;
+    will-change: auto;
+  }
+  .cursor-dot {
+    display: none;
+  }
+}
