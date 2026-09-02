@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, JetBrains_Mono } from "next/font/google";
+import { Archivo, Caveat, JetBrains_Mono } from "next/font/google";
 import SmoothScroll from "@/components/SmoothScroll";
 import { RevealBatch } from "@/components/Reveal";
 import Nav from "@/sections/Nav";
@@ -15,6 +15,22 @@ const archivo = Archivo({
   variable: "--font-archivo",
   display: "swap",
   axes: ["wdth"],
+});
+
+/**
+ * The hosted fallback for Mistral on the hero headline.
+ *
+ * Mistral itself is a licensed Linotype face and is not available as a webfont,
+ * so it renders only for visitors who happen to have it installed locally —
+ * mostly Windows machines with Microsoft Office. Caveat is the closest informal
+ * brush script on Google Fonts that also carries a real 700 weight, which
+ * Mistral does not have at all.
+ */
+const caveat = Caveat({
+  subsets: ["latin"],
+  weight: ["500", "700"],
+  variable: "--font-caveat",
+  display: "swap",
 });
 
 const jetbrains = JetBrains_Mono({
@@ -54,7 +70,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${archivo.variable} ${jetbrains.variable}`}>
+    <html
+      lang="en"
+      className={`${archivo.variable} ${caveat.variable} ${jetbrains.variable}`}
+    >
       <body>
         <a href="#work" className="skip-link">
           Skip to content

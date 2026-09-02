@@ -84,9 +84,10 @@ export default function Hero() {
 
           <SplitReveal
             as="h1"
-            className="title-card text-d1 text-ink"
-            granularity="chars"
+            className="script-display text-d1 text-ink"
+            granularity="words"
             delay={0.35}
+            stagger={0.07}
             immediate
           >
             {heroLines.join(" ")}

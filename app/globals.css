@@ -151,6 +151,37 @@ body {
   letter-spacing: -0.022em;
 }
 
+/* The hero headline, set as a brush script.
+   
+   It deliberately does not extend .title-card, because almost everything that
+   class does is wrong for a script:
+
+   · uppercase — a connected brush script in all caps loses every join and
+     reads as broken lettering;
+   · letter-spacing: -0.022em — negative tracking pushes script letterforms
+     into each other, and they already overlap by design;
+   · line-height: 0.9 — clips the descenders these faces are built around.
+
+   font-synthesis-weight is re-enabled here only. The body sets it to none so
+   that variable faces are never faked; Mistral genuinely has no bold, so the
+   browser has to synthesise one for anyone rendering the real thing. Caveat
+   reaches 700 properly and needs no synthesis. */
+.script-display {
+  font-family: "Mistral", var(--font-caveat), "Brush Script MT", cursive;
+  font-weight: 700;
+  font-synthesis-weight: auto;
+  text-transform: none;
+  line-height: 1.06;
+  letter-spacing: 0.004em;
+}
+
+/* Scripts hang well below the baseline, so the line masks need more room than
+   the 0.08em the grotesque needs or the descenders are cut off mid-reveal. */
+.script-display .split-line,
+.script-display .line-mask {
+  padding-bottom: 0.24em;
+}
+
 .display {
   font-family: var(--font-display);
   font-weight: 620;
