@@ -710,47 +710,33 @@ export const footerLinks = {
 } as const;
 
 
+
 /* -------------------------------------------------------------------------- */
-/* Art direction — the editorial copy for this build                          */
-/*                                                                            */
-/* Statements are stored pre-broken into lines. The breaks are a typographic   */
-/* decision, not an accident of container width, so they belong with the copy  */
-/* rather than being left to the browser.                                      */
+/* Cinematic build — copy that belongs to this site rather than the data model */
 /* -------------------------------------------------------------------------- */
 
-export const hero = {
-  eyebrow: "Software Engineering Studio",
-  lines: ["Software", "built with", "intention."],
-  support:
-    "We design, engineer, deploy and operate systems that are still standing in year three.",
-  action: "View work",
-} as const;
+/** The hero statement, split so each line can be revealed independently. */
+export const heroLines = ["We build", "software", "that matters."] as const;
 
-/**
- * The manifesto. `weight` marks which lines carry the emphasis — the quiet
- * lines are set in a lighter grey so the sentence has a shape before it is
- * read.
- */
-export const manifesto = [
-  { text: "We turn", weight: "quiet" },
-  { text: "complex ideas", weight: "loud" },
-  { text: "into software", weight: "quiet" },
-  { text: "people can depend on.", weight: "loud" },
+export const heroSupport =
+  "Product engineering, intelligent systems and digital experiences.";
+
+/** The editorial statement that takes over from the hero. */
+export const statementLines = [
+  "We turn",
+  "complex ideas",
+  "into software",
+  "people can use.",
 ] as const;
 
-export const philosophy = {
-  eyebrow: "Philosophy",
-  lead: "Good software is not just code.",
-  lines: ["It is clarity,", "systems,", "and decisions."],
-} as const;
-
+/** The systems section thesis. */
 export const systemsStatement = {
-  eyebrow: "Systems",
-  headline: "How a request moves.",
-  body: "Most systems we build resolve to the same seven tiers under different names. The vocabulary changes with the domain; the failure modes rarely do.",
+  headline: "Software is a system.",
+  lines: ["Not just an interface.", "Not just code.", "A system."],
+  body: "Most systems we build resolve to the same seven tiers under different names. The names change with the domain; the failure modes rarely do.",
 } as const;
 
-/** Technology, set as a field rather than a wall of logos. */
+/** Technology, set as an index rather than a logo wall. */
 export const technology = [
   "TypeScript",
   "React",
@@ -767,25 +753,6 @@ export const technology = [
   "PyTorch",
   "WebGL",
 ] as const;
-
-/** About, as three plain answers rather than a paragraph of positioning. */
-export const about = {
-  eyebrow: "About",
-  blocks: [
-    {
-      heading: "Who we are",
-      body: "An engineering studio in India, working since 2021 with founders, institutions and engineering teams. Small, senior, and deliberately so — the people who design a system here are the people on call for it.",
-    },
-    {
-      heading: "What we care about",
-      body: "Correctness before cleverness. Constraints in the schema rather than in a comment. Systems that can be understood by whoever inherits them, which is usually us.",
-    },
-    {
-      heading: "How we work",
-      body: "Design through operation as one continuous engagement. We stay reachable after delivery, because knowing a bad decision can wake us at 3 a.m. is the best code review there is.",
-    },
-  ],
-} as const;
 
 export const finalCta = {
   lines: ["Have something", "worth building?"],

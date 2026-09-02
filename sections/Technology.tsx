@@ -2,24 +2,22 @@
 
 import { useRef } from "react";
 import Reveal from "@/components/Reveal";
+import Marquee from "@/components/Marquee";
 import { gsap, useIsomorphicLayoutEffect } from "@/animations/gsap";
 import { prefersReducedMotion } from "@/utils/device";
 import { technology, stackIndex } from "@/content/site";
 
 /**
- * Technology as a typographic field.
+ * Technology as a wordmark index, not a logo wall.
  *
- * The names are set large and loose, at rest in grey. Hovering one brings it to
- * full ink and lets it rise a couple of pixels — and, because the row is a
- * flowing field rather than a grid, that single change is enough to make the
- * whole block feel alive without anything else moving.
+ * Set in the page own typeface, the list reads as a statement of fluency.
+ * Rendered as coloured brand marks it would read as a badge collection, which
+ * is the opposite of the argument — that the tools are unremarkable and the
+ * judgement is not.
  *
- * A scrolling marquee and a character-scramble both lived here and were cut.
- * They were effects, not typography: they drew attention to the interaction
- * instead of to the words, which is the opposite of what this section is for.
- *
- * The grouped index below is the readable content — the field is the gesture,
- * the index is the substance.
+ * Hovering a name scrambles and resolves it. It is a small joke about
+ * compiling, and it is confined to a single row of secondary text so it stays a
+ * joke rather than becoming the house style.
  */
 export default function Technology() {
   const root = useRef<HTMLElement>(null);
@@ -29,13 +27,18 @@ export default function Technology() {
     if (!el || prefersReducedMotion()) return;
 
     const ctx = gsap.context(() => {
-      // A soft stagger across the field, so it assembles rather than appears.
-      gsap.from("[data-tech]", {
-        opacity: 0,
-        y: 14,
-        duration: 0.9,
-        stagger: 0.035,
-        scrollTrigger: { trigger: el, start: "top 78%" },
+      gsap.utils.toArray<HTMLElement>("[data-scramble]").forEach((item) => {
+        const text = item.dataset.scramble ?? item.textContent ?? "";
+
+        const run = () =>
+          gsap.to(item, {
+            duration: 0.55,
+            scrambleText: { text, chars: "01<>/{}[]#", speed: 0.6, revealDelay: 0.1 },
+            overwrite: true,
+          });
+
+        item.addEventListener("pointerenter", run);
+        item.addEventListener("focus", run);
       });
     }, el);
 
@@ -46,38 +49,45 @@ export default function Technology() {
     <section ref={root} id="technology" className="movement relative">
       <div className="page">
         <Reveal>
-          <div className="grid-12 mb-14 lg:mb-20">
-            <h2 className="t-eyebrow col-span-2 md:col-span-3 lg:col-span-3">Technology</h2>
-            <p className="t-lead col-span-4 max-w-[36ch] md:col-span-5 lg:col-span-5 lg:col-start-5">
-              Chosen per system, not per fashion. The judgement is the part that transfers.
-            </p>
-          </div>
+          <h2 className="label mb-12 border-b border-line-2 pb-5 lg:mb-16">Technology</h2>
         </Reveal>
+      </div>
 
-        {/* The field */}
-        <ul className="mb-20 flex flex-wrap items-baseline gap-x-8 gap-y-1 lg:mb-28 lg:gap-x-14">
+      {/* The band. Full bleed, so it reads as a moving rule across the page. */}
+      <Reveal>
+        <Marquee duration={34} className="border-y border-line py-7">
           {technology.map((t) => (
-            <li key={t} data-tech data-animate>
-              <span
-                className="t-title block cursor-default text-ink-4 transition-all duration-[340ms] ease-[var(--ease)] hover:-translate-y-1 hover:text-ink"
-                style={{ fontSize: "var(--text-title)" }}
-              >
+            <span key={t} className="flex items-center">
+              <span className="display px-8 text-[2rem] whitespace-nowrap text-ink lg:text-[3.2rem]">
                 {t}
               </span>
-            </li>
+              <span
+                className="h-1.5 w-1.5 rotate-45"
+                style={{ background: "var(--color-accent)" }}
+                aria-hidden
+              />
+            </span>
           ))}
-        </ul>
+        </Marquee>
+      </Reveal>
 
-        {/* The index */}
-        <Reveal>
-          <div className="grid-12 border-t border-line pt-10">
+      {/* The full index, grouped — the real, readable content */}
+      <div className="page">
+        <Reveal delay={0.06}>
+          <div className="mt-16 grid grid-cols-2 gap-x-10 gap-y-9 sm:grid-cols-3 lg:mt-20 lg:grid-cols-6">
             {stackIndex.map((group) => (
-              <div key={group.group} className="col-span-2 md:col-span-4 lg:col-span-2">
-                <h3 className="t-eyebrow mb-4">{group.group}</h3>
+              <div key={group.group}>
+                <h3 className="label mb-4">{group.group}</h3>
                 <ul className="space-y-1.5">
                   {group.items.map((item) => (
-                    <li key={item} className="t-mono text-[0.76rem] text-ink-3">
-                      {item}
+                    <li key={item}>
+                      <span
+                        data-scramble={item}
+                        tabIndex={0}
+                        className="mono cursor-default text-[0.76rem] text-ink-4 transition-colors duration-200 hover:text-[var(--color-accent)] focus:text-[var(--color-accent)] focus:outline-none"
+                      >
+                        {item}
+                      </span>
                     </li>
                   ))}
                 </ul>

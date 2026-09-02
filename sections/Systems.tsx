@@ -4,72 +4,76 @@ import BackgroundField from "@/webgl/BackgroundField";
 import { systemsStatement, tiers } from "@/content/site";
 
 /**
- * How a request moves — the studio's real reference architecture.
+ * How the studio thinks about systems.
  *
- * This is the only place WebGL appears on the site, and it is deliberately
- * atmospheric: a slow contour field at low opacity, behind the type, on its own
- * darker ground. It earns its place here and nowhere else, because this is the
- * section arguing that there is structure under the surface — everywhere else
- * it would have been a shader looking for a reason.
+ * This is the one place the WebGL field appears. It sits behind the type at low
+ * opacity, doing the job an abstract field can actually do here — suggesting
+ * structure and flow beneath the surface, which is this section argument. It is
+ * absent on reduced motion, data saver, and weak devices, and the section is
+ * composed so that its absence reads as a design decision rather than a hole.
  *
- * It renders only where the device can afford it, and the section is composed
- * so that its absence reads as a design decision rather than a hole.
+ * data-speed is read by ScrollSmoother: below 1 lags behind the scroll, above 1
+ * leads it. A small split between the two columns gives the section depth
+ * without a single hand-written parallax tween.
+ *
+ * The seven tiers below are the studio real reference architecture.
  */
 export default function Systems() {
   return (
     <section id="systems" className="movement-open relative overflow-hidden">
+      {/* Its own ground, so the field has something to sit against */}
       <div className="absolute inset-0" style={{ background: "var(--color-base)" }} aria-hidden />
       <BackgroundField intensity={1} />
+      <div className="grain pointer-events-none absolute inset-0" aria-hidden />
 
       <div className="page relative">
-        <div className="grid-12">
-          <div className="col-span-4 md:col-span-8 lg:col-span-4" data-speed="0.96">
-            <Reveal as="p" className="t-eyebrow mb-10">
-              {systemsStatement.eyebrow}
+        <div className="grid gap-14 lg:grid-cols-12 lg:gap-20">
+          <div className="lg:col-span-6" data-speed="0.95">
+            <Reveal as="p" className="label mb-10">
+              Systems
             </Reveal>
 
-            <SplitReveal
-              as="h2"
-              className="t-title mb-8"
-              style={{ fontSize: "var(--text-title)" }}
-              granularity="lines"
-            >
+            <SplitReveal as="h2" className="title-card text-d3 mb-8 text-ink" granularity="chars">
               {systemsStatement.headline}
             </SplitReveal>
 
             <Reveal delay={0.06}>
-              <p className="t-body max-w-[38ch]">{systemsStatement.body}</p>
+              <div className="mb-9 space-y-1">
+                {systemsStatement.lines.map((line) => (
+                  <p key={line} className="display text-[1.4rem] text-ink-4 lg:text-[1.7rem]">
+                    {line}
+                  </p>
+                ))}
+              </div>
+
+              <p className="lead max-w-[46ch]">{systemsStatement.body}</p>
             </Reveal>
           </div>
 
-          {/* The path, as an index */}
-          <div className="col-span-4 mt-14 md:col-span-8 lg:col-span-6 lg:col-start-7 lg:mt-0" data-speed="1.04">
-            <Reveal delay={0.08}>
-              <div className="mb-2 flex items-baseline justify-between border-b border-line-2 pb-3">
-                <span className="t-eyebrow">Request path</span>
-                <span className="t-mono t-num text-[0.72rem] text-ink-4">07 tiers</span>
+          {/* The request path, stated as an index */}
+          <div className="lg:col-span-6" data-speed="1.06">
+            <Reveal delay={0.1}>
+              <div className="mb-5 flex items-baseline justify-between border-b border-line-2 pb-3">
+                <span className="label">Request path</span>
+                <span className="mono tnum text-[0.7rem] text-ink-4">07 tiers</span>
               </div>
 
               <ol>
                 {tiers.map((tier) => (
                   <li
                     key={tier.id}
-                    className="group grid grid-cols-[2.5rem_1fr_auto] items-baseline gap-x-5 border-b border-line py-4 transition-colors duration-[500ms] hover:border-line-3"
+                    className="group grid grid-cols-[2.25rem_1fr_auto] items-baseline gap-x-5 border-b border-line py-4 transition-colors duration-500 hover:border-line-3"
                   >
-                    <span className="t-mono t-num text-[0.7rem] tracking-[0.2em] text-ink-4">
-                      {tier.index}
-                    </span>
+                    <span className="index-num">{tier.index}</span>
                     <div>
-                      <h3 className="t-title text-[1.05rem] transition-transform duration-[500ms] ease-[var(--ease)] group-hover:translate-x-1.5">
+                      <h3 className="display text-[1.15rem] text-ink transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-1.5">
                         {tier.name}
                       </h3>
-                      <p className="t-body mt-1 max-w-[34ch] text-[0.82rem] text-ink-3">
+                      <p className="mt-1 max-w-[34ch] text-[0.82rem] leading-relaxed text-ink-4">
                         {tier.role}
                       </p>
                     </div>
-                    <span className="t-mono t-num text-[0.74rem] text-ink-3">
-                      {tier.metric.value}
-                    </span>
+                    <span className="mono tnum text-[0.75rem] text-ink-3">{tier.metric.value}</span>
                   </li>
                 ))}
               </ol>

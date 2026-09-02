@@ -6,21 +6,23 @@ import SplitReveal from "@/components/SplitReveal";
 import Magnetic from "@/components/Magnetic";
 import { gsap, useIsomorphicLayoutEffect } from "@/animations/gsap";
 import { prefersReducedMotion } from "@/utils/device";
-import { hero, studio } from "@/content/site";
+import { heroLines, heroSupport, studio } from "@/content/site";
 
 /**
- * The opening frame.
+ * The cinematic opening.
  *
- * Composition: the video holds the whole field and carries no UI across it. The
- * type sits low and left on the grid — headline in columns 1-8, the supporting
- * statement set small and pushed out to columns 9-12 so the two never form a
- * centred block. The eyebrow and the closing metadata pin the top and bottom
- * left corners. Nothing is centred; the negative space over the video is the
- * composition, not a gap in it.
+ * Pinned by ScrollTrigger rather than stuck by CSS. ScrollSmoother translates
+ * the content wrapper, which takes position: sticky out of play entirely — so
+ * the takeover is done properly, with a pin and a scrubbed exit, and the next
+ * movement climbs over a held frame.
  *
- * Choreography: eyebrow, then headline, then everything else — three beats,
- * overlapping. The section is pinned with `pinSpacing: false` so the manifesto
- * climbs over a held frame rather than starting beneath a reserved viewport.
+ * pinSpacing is false on purpose. With spacing on, ScrollTrigger reserves an
+ * extra viewport for the pin and the next section starts below the hero instead
+ * of climbing over it — and because the scrub fades the hero out, that reserved
+ * viewport would read as a blank screen.
+ *
+ * With scripting off there is no pin and no scrub: the hero is simply a
+ * full-height opening screen, which is a perfectly good thing to be.
  */
 export default function Hero() {
   const root = useRef<HTMLElement>(null);
@@ -32,32 +34,30 @@ export default function Hero() {
     if (!el || prefersReducedMotion()) return;
 
     const ctx = gsap.context(() => {
+      // Supporting elements. The headline runs its own SplitText reveal and the
+      // two are timed to overlap rather than queue.
       gsap.from("[data-hero-fade]", {
         opacity: 0,
-        y: 16,
-        duration: 1.1,
-        delay: 0.75,
-        stagger: 0.09,
+        y: 20,
+        duration: 1.2,
+        delay: 0.7,
+        stagger: 0.1,
       });
 
-      gsap.from("[data-hero-eyebrow]", { opacity: 0, duration: 1, delay: 0.25 });
-
-      // The recede. Small numbers: the video dims and drifts, the type lifts
-      // out. Anything larger reads as a zoom effect rather than a handover.
       gsap
         .timeline({
           scrollTrigger: {
             trigger: el,
             start: "top top",
             end: "+=100%",
-            scrub: 0.7,
+            scrub: 0.6,
             pin: true,
             pinSpacing: false,
             anticipatePin: 1,
           },
         })
-        .to(content.current, { yPercent: -16, opacity: 0, ease: "none" }, 0)
-        .to(ground.current, { scale: 1.07, filter: "brightness(0.5)", ease: "none" }, 0);
+        .to(content.current, { yPercent: -18, opacity: 0, ease: "none" }, 0)
+        .to(ground.current, { scale: 1.08, filter: "brightness(0.55)", ease: "none" }, 0);
     }, el);
 
     return () => ctx.revert();
@@ -74,75 +74,55 @@ export default function Hero() {
         <HeroVideo />
       </div>
 
-      {/* Top rail — eyebrow left, index right */}
-      <div className="page absolute inset-x-0 top-0 z-10 pt-28 lg:pt-32">
-        <div className="grid-12">
-          <p data-hero-eyebrow className="t-eyebrow col-span-3 md:col-span-5 lg:col-span-6">
-            {hero.eyebrow}
-          </p>
-          <p
-            data-hero-eyebrow
-            className="t-eyebrow col-span-1 hidden text-right lg:col-span-6 lg:block"
-          >
-            Est. {studio.established}
-          </p>
-        </div>
-      </div>
-
-      {/* Statement — low and left */}
-      <div className="page relative z-10 flex h-full flex-col justify-end pb-16 lg:pb-20">
+      <div className="page relative flex h-full flex-col justify-end pb-14 lg:pb-20">
         <div ref={content}>
-          <div className="grid-12 items-end">
-            <SplitReveal
-              as="h1"
-              className="t-display col-span-4 md:col-span-8 lg:col-span-8"
-              style={{ fontSize: "var(--text-hero)" }}
-              granularity="chars"
-              delay={0.4}
-              immediate
-            >
-              {hero.lines.join(" ")}
-            </SplitReveal>
+          <p data-hero-fade className="label mb-8 lg:mb-10">
+            <span style={{ color: "var(--color-accent)" }}>{studio.role}</span>
+            <span className="mx-3 text-ink-5">/</span>
+            {studio.location}
+          </p>
 
-            {/* Pushed to the far columns so the block reads as two weights, not
-                one centred stack. */}
-            <p
-              data-hero-fade
-              className="t-body col-span-4 mt-8 max-w-[34ch] text-ink-2 md:col-span-6 lg:col-span-4 lg:col-start-9 lg:mt-0 lg:pb-2"
-            >
-              {hero.support}
+          <SplitReveal
+            as="h1"
+            className="title-card text-d1 text-ink"
+            granularity="chars"
+            delay={0.35}
+            immediate
+          >
+            {heroLines.join(" ")}
+          </SplitReveal>
+
+          <div className="mt-10 flex flex-col gap-10 lg:mt-14 lg:flex-row lg:items-end lg:justify-between">
+            <p data-hero-fade className="lead max-w-[36ch] text-ink-2">
+              {heroSupport}
             </p>
-          </div>
 
-          <div className="grid-12 mt-12 items-end lg:mt-16">
-            <div data-hero-fade className="col-span-4 md:col-span-4 lg:col-span-3">
-              <Magnetic strength={10}>
-                <a href="#work" className="btn">
-                  {hero.action}
+            <div data-hero-fade>
+              <Magnetic strength={12}>
+                <a href="#work" className="action">
+                  View our work
                   <span className="arrow" aria-hidden>
                     →
                   </span>
                 </a>
               </Magnetic>
             </div>
-
-            <p
-              data-hero-fade
-              className="t-meta col-span-4 hidden lg:col-span-3 lg:col-start-10 lg:block lg:text-right"
-            >
-              {studio.location}
-            </p>
           </div>
         </div>
       </div>
 
-      {/* Scroll cue: a drawn hairline in the corner, not a bouncing arrow in
-          the middle of the frame. */}
+      {/* Scroll cue, outside the fading content so it stays readable for the
+          moment before the page starts moving. */}
       <div
         data-hero-fade
-        className="pointer-events-none absolute bottom-0 left-[var(--gutter)] z-10 hidden lg:block"
+        className="pointer-events-none absolute inset-x-0 bottom-5 flex justify-center"
       >
-        <span className="cue-line" aria-hidden />
+        <span className="label flex items-center gap-3 text-ink-4">
+          Scroll to explore
+          <span className="hero-cue inline-block" aria-hidden>
+            ↓
+          </span>
+        </span>
       </div>
     </section>
   );

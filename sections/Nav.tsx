@@ -4,30 +4,25 @@ import { useEffect, useState } from "react";
 import { nav, studio } from "@/content/site";
 
 /**
- * Navigation that stays out of the way.
+ * A thin rule across the top, not a floating panel.
  *
- * At the top of the page it is nothing but type over the video — no bar, no
- * rule, no fill. It only acquires a ground once you have scrolled past the
- * hero, and even then it is a flat near-black with a single hairline, never a
- * floating panel.
- *
- * The active section is reported by an accent rule that wipes in under the
- * label, and hovering a link dims its siblings — the list tells you where you
- * are without anything growing, glowing, or boxing itself.
+ * On scroll it gains a solid ground and a hairline rather than a blur — a
+ * translucent bar over a moving video is where the expensive-template look
+ * comes from, and a flat fill is both cheaper to composite and quieter.
  */
 export default function Nav() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState("");
-  const [hovered, setHovered] = useState<string | null>(null);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > window.innerHeight * 0.75);
+    const onScroll = () => setScrolled(window.scrollY > 24);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // Track which section owns the viewport, so the nav reports position.
   useEffect(() => {
     const targets = nav
       .map((l) => document.querySelector(l.href))
@@ -48,6 +43,7 @@ export default function Nav() {
     return () => observer.disconnect();
   }, []);
 
+  // Hold the page still behind the mobile index.
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
     return () => {
@@ -68,51 +64,45 @@ export default function Nav() {
   return (
     <>
       <header
-        className="fixed inset-x-0 top-0 z-60 transition-colors duration-[500ms]"
+        className="fixed inset-x-0 top-0 z-60 transition-colors duration-500"
         style={{
-          background: scrolled ? "rgba(10,10,11,0.92)" : "transparent",
+          background: scrolled ? "rgba(12,14,13,0.94)" : "transparent",
           borderBottom: `1px solid ${scrolled ? "var(--color-line)" : "transparent"}`,
         }}
       >
         <div className="page">
           <div
-            className="flex items-center justify-between transition-all duration-[500ms]"
-            style={{ height: scrolled ? "4rem" : "5.5rem" }}
+            className="flex items-center justify-between transition-all duration-500"
+            style={{ height: scrolled ? "4rem" : "5.25rem" }}
           >
             <a
               href="#top"
               onClick={(e) => go(e, "#top")}
-              className="t-display text-[0.95rem] tracking-[-0.02em] text-ink"
+              className="display text-[1.05rem] tracking-[-0.03em] text-ink"
               aria-label={`${studio.name} — back to top`}
             >
               {studio.name}
             </a>
 
-            <nav
-              className="hidden items-center gap-10 md:flex"
-              aria-label="Primary"
-              onMouseLeave={() => setHovered(null)}
-            >
+            <nav className="hidden items-center gap-10 md:flex" aria-label="Primary">
               {nav.map((link) => {
                 const on = active === link.href;
-                // Siblings recede while one link is hovered.
-                const dim = hovered !== null && hovered !== link.href;
                 return (
                   <a
                     key={link.href}
                     href={link.href}
                     onClick={(e) => go(e, link.href)}
-                    onMouseEnter={() => setHovered(link.href)}
                     aria-current={on ? "true" : undefined}
-                    className="t-eyebrow relative py-1 transition-colors duration-[340ms]"
-                    style={{ color: dim ? "var(--color-ink-5)" : on ? "var(--color-ink)" : undefined }}
+                    className="label relative py-1 transition-colors duration-300 hover:text-ink"
+                    style={{ color: on ? "var(--color-ink)" : undefined }}
                   >
                     {link.label}
                     <span
-                      className="absolute -bottom-0.5 left-0 h-px w-full origin-left transition-transform duration-[500ms] ease-[var(--ease)]"
+                      className="absolute -bottom-0.5 left-0 h-px w-full origin-left transition-transform duration-500"
                       style={{
                         background: "var(--color-accent)",
                         transform: on ? "scaleX(1)" : "scaleX(0)",
+                        transitionTimingFunction: "var(--ease-raft)",
                       }}
                       aria-hidden
                     />
@@ -125,13 +115,13 @@ export default function Nav() {
               <a
                 href="#contact"
                 onClick={(e) => go(e, "#contact")}
-                className="t-eyebrow link hidden text-ink sm:inline-block"
+                className="label hidden text-ink transition-colors hover:text-accent sm:inline-flex"
               >
                 Contact
               </a>
 
               <button
-                className="t-eyebrow text-ink md:hidden"
+                className="label text-ink md:hidden"
                 onClick={() => setOpen(!open)}
                 aria-expanded={open}
                 aria-controls="mobile-index"
@@ -156,23 +146,25 @@ export default function Nav() {
                 key={link.href}
                 href={link.href}
                 onClick={(e) => go(e, link.href)}
-                className="flex items-baseline gap-6 border-b border-line py-5"
+                className="flex items-baseline gap-5 border-b border-line py-5"
               >
-                <span className="t-mono t-num text-[0.7rem] tracking-[0.2em] text-ink-4">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <span className="t-title text-[2rem] text-ink">{link.label}</span>
+                <span className="index-num">{String(i + 1).padStart(2, "0")}</span>
+                <span className="display text-[2.2rem] text-ink">{link.label}</span>
               </a>
             ))}
 
-            <a href="#contact" onClick={(e) => go(e, "#contact")} className="btn mt-12 self-start">
+            <a
+              href="#contact"
+              onClick={(e) => go(e, "#contact")}
+              className="action mt-10 self-start"
+            >
               Start a conversation
               <span className="arrow" aria-hidden>
                 →
               </span>
             </a>
 
-            <p className="t-mono mt-10 text-[0.8rem] text-ink-3">{studio.email}</p>
+            <p className="label mt-10">{studio.email}</p>
           </div>
         </div>
       )}

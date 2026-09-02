@@ -2,69 +2,59 @@ import Reveal from "@/components/Reveal";
 import { capabilities } from "@/content/site";
 
 /**
- * Capabilities as an index, not a feature grid.
+ * Capabilities as an editorial index — a numbered row per practice, separated
+ * by hairlines.
  *
- * Each practice is a full-width row on a hairline. The row is generous —
- * substantial vertical space, large title, disciplines held out at the right —
- * so four rows fill a section that four cards would have made feel thin.
+ * Explicitly not four cards. The row is the oldest and most legible way to set
+ * a list of equals, and it lets the disciplines column carry real density
+ * without every practice needing its own box.
  *
- * The hover is one coordinated gesture rather than three competing ones: the
- * number moves to the accent, the title steps right, and the accent rule wipes
- * across the full width of the row. Everything resolves within 500ms.
+ * The hover is one gesture done properly: the title steps right, its rule draws
+ * across, and the disciplines lift out of grey. Nothing scales, nothing glows.
  */
 export default function Capabilities() {
   return (
     <section id="capabilities" className="movement relative">
       <div className="page">
         <Reveal>
-          <div className="grid-12 mb-14 lg:mb-20">
-            <h2 className="t-eyebrow col-span-2 md:col-span-3 lg:col-span-3">Capabilities</h2>
-            <p className="t-lead col-span-4 max-w-[38ch] md:col-span-5 lg:col-span-5 lg:col-start-5">
-              Four practices, one team, one pager rotation. The people who design a system are
-              the people on call for it.
-            </p>
+          <div className="flex items-baseline justify-between border-b border-line-2 pb-5">
+            <h2 className="label">Capabilities</h2>
+            <span className="mono tnum text-[0.7rem] text-ink-4">
+              {String(capabilities.length).padStart(2, "0")}
+            </span>
           </div>
         </Reveal>
 
-        <ul className="border-t border-line">
+        <ul>
           {capabilities.map((cap, i) => (
-            <Reveal as="li" key={cap.id} delay={i * 0.05}>
-              <article className="group relative border-b border-line">
-                {/* The wipe. Sits on the row's bottom rule so the whole row
-                    reads as the target, not just the words. */}
-                <span
-                  className="pointer-events-none absolute inset-x-0 bottom-[-1px] h-px origin-left scale-x-0 transition-transform duration-[500ms] ease-[var(--ease)] group-hover:scale-x-100"
-                  style={{ background: "var(--color-accent)" }}
-                  aria-hidden
-                />
+            <Reveal as="li" key={cap.id} delay={i * 0.04}>
+              <article className="group grid grid-cols-1 gap-x-10 gap-y-5 border-b border-line py-9 transition-colors duration-500 hover:border-line-3 lg:grid-cols-12 lg:py-11">
+                <span className="index-num lg:col-span-1 lg:pt-2">{cap.index}</span>
 
-                <div className="grid-12 items-baseline py-9 lg:py-12">
-                  <span className="t-mono col-span-1 text-[0.7rem] tracking-[0.2em] text-ink-4 transition-colors duration-[340ms] group-hover:text-[var(--color-accent)]">
-                    {cap.index}
-                  </span>
-
-                  <h3
-                    className="t-title col-span-3 transition-transform duration-[500ms] ease-[var(--ease)] group-hover:translate-x-2 md:col-span-4 lg:col-span-4 lg:col-start-2"
-                    style={{ fontSize: "var(--text-heading)" }}
-                  >
+                <div className="lg:col-span-4">
+                  <h3 className="display relative inline-block text-[1.7rem] text-ink transition-transform duration-[600ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-2 lg:text-[2.1rem]">
                     {cap.title}
+                    <span
+                      className="absolute -bottom-1 left-0 h-px w-full origin-left scale-x-0 transition-transform duration-[600ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-x-100"
+                      style={{ background: "var(--color-accent)" }}
+                    />
                   </h3>
-
-                  <p className="t-body col-span-4 mt-3 max-w-[42ch] text-[0.95rem] md:col-span-3 lg:col-span-3 lg:col-start-7 lg:mt-0">
-                    {cap.statement}
-                  </p>
-
-                  <ul className="col-span-4 mt-4 flex flex-wrap gap-x-5 gap-y-1.5 md:col-span-8 lg:col-span-3 lg:col-start-10 lg:mt-0 lg:justify-end">
-                    {cap.disciplines.slice(0, 4).map((d) => (
-                      <li
-                        key={d}
-                        className="t-mono text-[0.72rem] text-ink-4 transition-colors duration-[340ms] group-hover:text-ink-3"
-                      >
-                        {d}
-                      </li>
-                    ))}
-                  </ul>
                 </div>
+
+                <p className="max-w-[46ch] leading-relaxed text-ink-2 lg:col-span-4">
+                  {cap.statement}
+                </p>
+
+                <ul className="flex flex-wrap gap-x-5 gap-y-2 lg:col-span-3">
+                  {cap.disciplines.map((d) => (
+                    <li
+                      key={d}
+                      className="mono text-[0.76rem] text-ink-4 transition-colors duration-500 group-hover:text-ink-3"
+                    >
+                      {d}
+                    </li>
+                  ))}
+                </ul>
               </article>
             </Reveal>
           ))}
