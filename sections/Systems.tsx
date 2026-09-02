@@ -1,5 +1,6 @@
 import Reveal from "@/components/Reveal";
 import SplitReveal from "@/components/SplitReveal";
+import ScrollText from "@/components/ScrollText";
 import BackgroundField from "@/webgl/BackgroundField";
 import { systemsStatement, tiers } from "@/content/site";
 
@@ -46,7 +47,9 @@ export default function Systems() {
                 ))}
               </div>
 
-              <p className="lead max-w-[46ch]">{systemsStatement.body}</p>
+              <ScrollText className="lead max-w-[46ch]" end="top 42%">
+                {systemsStatement.body}
+              </ScrollText>
             </Reveal>
           </div>
 

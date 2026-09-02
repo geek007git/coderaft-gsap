@@ -5,21 +5,29 @@ import { gsap, ScrollSmoother, ScrollTrigger, useIsomorphicLayoutEffect } from "
 import { prefersReducedMotion } from "@/utils/device";
 
 /**
- * Smooth scrolling via GSAP's own ScrollSmoother.
+ * Smooth scrolling via ScrollSmoother.
  *
- * Chosen over a third-party smoother because it shares ScrollTrigger's ticker
- * and measurement pass — pinned sections stay locked to the content instead of
- * trailing it by a frame — and because it brings `data-speed` and `data-lag`,
- * which is how the parallax on this site is expressed.
+ * Tuning notes, because the numbers here are the whole feel of the site:
  *
- * The structural cost is real and worth stating: ScrollSmoother translates
- * #smooth-content, so `position: fixed` and `position: sticky` do not work for
- * anything inside it. The navigation therefore lives outside the wrapper, and
- * the hero is pinned by ScrollTrigger rather than stuck by CSS.
+ * `smooth: 1.4` is a longer catch-up than the default. The reference site runs
+ * Lenis on a lerp of about 0.1, which is a continuous exponential glide rather
+ * than a fixed duration; the closest equivalent here is a longer smooth value,
+ * which keeps the page moving under your finger for a beat after you stop.
+ * Below about 1.0 the page starts to feel merely "eased" instead of weighted.
  *
- * On reduced motion nothing is created at all and the browser's native
- * scrolling is left alone — smoothing hijacks an input the visitor has
- * explicitly asked us not to touch.
+ * `normalizeScroll` is the important one. It moves scrolling onto GSAP's own
+ * handler rather than leaving it to the browser, which removes two specific
+ * problems: the mobile address bar resizing mid-scroll and re-triggering every
+ * measurement, and the sub-frame drift between a pinned element and the content
+ * moving past it. Pinned sections are where "not quite smooth" is usually
+ * visible, and this is the fix for it.
+ *
+ * `effects` opts every [data-speed] and [data-lag] element into the smoother's
+ * own transform pass, so parallax costs no extra ScrollTriggers.
+ *
+ * On reduced motion nothing is created at all and native scrolling is left
+ * alone — smoothing hijacks an input the visitor has explicitly asked us not to
+ * touch.
  */
 export default function SmoothScroll({ children }: { children: ReactNode }) {
   useIsomorphicLayoutEffect(() => {
@@ -29,22 +37,23 @@ export default function SmoothScroll({ children }: { children: ReactNode }) {
       const smoother = ScrollSmoother.create({
         wrapper: "#smooth-wrapper",
         content: "#smooth-content",
-        // Roughly a second of catch-up: weighted, but the page still answers
-        // immediately to a flick.
-        smooth: 1.1,
-        // Opts every [data-speed] / [data-lag] element into the effect pass.
+        smooth: 1.4,
         effects: true,
-        // Touch devices have good native inertia already; overriding it fights
-        // the platform and costs a frame budget phones do not have.
+        // Touch keeps its native inertia; normalizeScroll still smooths the
+        // measurement problems without adding a second inertia model on top of
+        // the platform's.
         smoothTouch: false,
-        normalizeScroll: false,
+        normalizeScroll: true,
         ignoreMobileResize: true,
       });
 
       return () => smoother.kill();
     });
 
-    // Late-loading fonts change every measurement ScrollTrigger took.
+    // Late-loading fonts change every measurement ScrollTrigger has taken.
+    // Without this, triggers fire at the wrong scroll positions for the first
+    // few hundred milliseconds — which reads as the page being slightly out of
+    // sync with itself.
     document.fonts?.ready.then(() => ScrollTrigger.refresh());
 
     return () => ctx.revert();

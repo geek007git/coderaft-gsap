@@ -758,3 +758,11 @@ export const finalCta = {
   lines: ["Have something", "worth building?"],
   action: "Start a conversation",
 } as const;
+
+/**
+ * A passage set beneath the statement, revealed word by word as it is scrolled
+ * through. Written long on purpose — the read-along effect needs enough words
+ * to establish a rhythm before it resolves.
+ */
+export const statementBody =
+  "Most software fails slowly. It ships, it works, and then it accumulates the small compromises that nobody wrote down. We build the other kind: systems where the constraints live in the schema, the failure modes were drawn before the features, and the person who has to fix it at three in the morning is the person who designed it.";

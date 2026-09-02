@@ -1,5 +1,6 @@
 import Reveal from "@/components/Reveal";
 import Counter from "@/components/Counter";
+import ScrollText from "@/components/ScrollText";
 import { principles, studio, studioStats } from "@/content/site";
 
 /**
@@ -37,10 +38,10 @@ export default function About() {
               <p className="display text-d4 mb-8 max-w-[20ch] text-ink">
                 An engineering studio that stays after delivery.
               </p>
-              <p className="lead mb-6 max-w-[52ch]">
+              <ScrollText className="lead mb-6 max-w-[52ch]" end="top 45%">
                 {studio.name} designs, builds, and operates software systems — design through
                 operation, because the failures that matter cross those boundaries.
-              </p>
+              </ScrollText>
               <p className="max-w-[52ch] leading-relaxed text-ink-3">
                 We work with founders, institutions, and engineering teams who need a system to
                 still be standing in year three. The people who design a system here are the

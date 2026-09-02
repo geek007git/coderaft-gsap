@@ -1,6 +1,7 @@
 import Reveal from "@/components/Reveal";
 import SplitReveal from "@/components/SplitReveal";
-import { statementLines } from "@/content/site";
+import ScrollText from "@/components/ScrollText";
+import { statementBody, statementLines } from "@/content/site";
 
 /**
  * The editorial statement that takes over from the hero.
@@ -28,6 +29,14 @@ export default function Statement() {
         >
           {statementLines.join(" ")}
         </SplitReveal>
+
+        {/* Held out to the right so the block reads as two weights rather than
+            one column, and given its own scroll to resolve into. */}
+        <div className="mt-20 flex justify-end lg:mt-32">
+          <ScrollText className="lead max-w-[56ch] text-ink" end="top 30%">
+            {statementBody}
+          </ScrollText>
+        </div>
       </div>
     </section>
   );

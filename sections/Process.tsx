@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 import Reveal from "@/components/Reveal";
-import { gsap, useIsomorphicLayoutEffect } from "@/animations/gsap";
+import { gsap, MOTION, useIsomorphicLayoutEffect } from "@/animations/gsap";
 import { prefersReducedMotion } from "@/utils/device";
 import { phases } from "@/content/site";
 
@@ -34,7 +34,7 @@ export default function Process() {
             trigger: ".process-list",
             start: "top 72%",
             end: "bottom 82%",
-            scrub: 0.5,
+            scrub: MOTION.scrub,
           },
         }
       );

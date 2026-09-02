@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import Reveal from "@/components/Reveal";
 import { projectVisuals } from "@/components/ProjectVisuals";
-import { gsap, useIsomorphicLayoutEffect } from "@/animations/gsap";
+import { gsap, MOTION, useIsomorphicLayoutEffect } from "@/animations/gsap";
 import { prefersReducedMotion } from "@/utils/device";
 import { projects, type Project } from "@/content/site";
 
@@ -103,7 +103,7 @@ export default function Work() {
             start: "top top",
             end: () => `+=${distance()}`,
             pin: true,
-            scrub: 0.8,
+            scrub: MOTION.scrub,
             anticipatePin: 1,
             invalidateOnRefresh: true,
           },
@@ -120,7 +120,7 @@ export default function Work() {
                 trigger: el,
                 start: "top top",
                 end: () => `+=${distance()}`,
-                scrub: true,
+                scrub: MOTION.scrub,
                 invalidateOnRefresh: true,
               },
             }

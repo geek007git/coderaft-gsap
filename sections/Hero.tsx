@@ -4,7 +4,7 @@ import { useRef } from "react";
 import HeroVideo from "./HeroVideo";
 import SplitReveal from "@/components/SplitReveal";
 import Magnetic from "@/components/Magnetic";
-import { gsap, useIsomorphicLayoutEffect } from "@/animations/gsap";
+import { gsap, MOTION, useIsomorphicLayoutEffect } from "@/animations/gsap";
 import { prefersReducedMotion } from "@/utils/device";
 import { heroLines, heroSupport, studio } from "@/content/site";
 
@@ -50,7 +50,7 @@ export default function Hero() {
             trigger: el,
             start: "top top",
             end: "+=100%",
-            scrub: 0.6,
+            scrub: MOTION.scrub,
             pin: true,
             pinSpacing: false,
             anticipatePin: 1,

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo, JetBrains_Mono } from "next/font/google";
 import SmoothScroll from "@/components/SmoothScroll";
+import { RevealBatch } from "@/components/Reveal";
 import Nav from "@/sections/Nav";
 import "./globals.css";
 
@@ -62,6 +63,10 @@ export default function RootLayout({
         {/* Outside the smoother: ScrollSmoother transforms #smooth-content, and
             position: fixed does not survive inside a transformed wrapper. */}
         <Nav />
+
+        {/* One batched entrance trigger for every [data-reveal] on the page,
+            mounted once rather than one trigger per element. */}
+        <RevealBatch />
 
         <SmoothScroll>{children}</SmoothScroll>
       </body>

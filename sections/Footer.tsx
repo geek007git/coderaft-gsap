@@ -1,5 +1,8 @@
 "use client";
 
+import { useRef } from "react";
+import { gsap, useIsomorphicLayoutEffect } from "@/animations/gsap";
+import { prefersReducedMotion } from "@/utils/device";
 import { footerLinks, studio } from "@/content/site";
 
 /**
@@ -8,6 +11,27 @@ import { footerLinks, studio } from "@/content/site";
  * it is plain text at hairline separations.
  */
 export default function Footer() {
+  const mark = useRef<HTMLSpanElement>(null);
+
+  useIsomorphicLayoutEffect(() => {
+    const el = mark.current;
+    if (!el || prefersReducedMotion()) return;
+
+    const ctx = gsap.context(() => {
+      // The wordmark rises out of its own mask as the page bottoms out. It is
+      // the last movement on the site, so it is given a slower curve than
+      // anything else — the page arrives rather than stops.
+      gsap.from(el, {
+        yPercent: 100,
+        duration: 1.6,
+        ease: "raft",
+        scrollTrigger: { trigger: el, start: "top 95%" },
+      });
+    }, el);
+
+    return () => ctx.revert();
+  }, []);
+
   const go = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
     if (!href.startsWith("#")) return;
     e.preventDefault();
@@ -54,8 +78,13 @@ export default function Footer() {
         </div>
 
         {/* Wordmark */}
-        <div className="overflow-hidden border-t border-line pt-10">
+        {/* data-lag sits on the mask, not on the span. The smoother writes a
+            continuous y transform to whatever carries data-lag, and the span is
+            already being tweened on yPercent by the reveal — putting both on one
+            element makes them overwrite each other every frame. */}
+        <div data-lag="0.12" className="overflow-hidden border-t border-line pt-10">
           <span
+            ref={mark}
             className="display display-narrow block leading-[0.82] text-ink"
             style={{ fontSize: "clamp(3.2rem, 17vw, 16rem)", letterSpacing: "-0.045em" }}
           >
